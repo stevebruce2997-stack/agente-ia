@@ -114,7 +114,7 @@ else:
         with st.chat_message("assistant"):
             with st.spinner("Escribiendo..."):
                 # Construimos el prompt con el rol seleccionado en la barra lateral
-                respuesta_ia = ia_service.sugerir_respuesta(nuevo_mensaje, st.session_state.ticket_data["area"])
+                respuesta_ia = ia_service.sugerir_respuesta(nuevo_mensaje, st.session_state.ticket_data["area"], rol_seleccionado)
                 st.write(respuesta_ia)
                 
                 # Guardamos la respuesta en la memoria

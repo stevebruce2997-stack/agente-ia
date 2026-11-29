@@ -6,6 +6,25 @@ from google import genai
 
 load_dotenv()
 
+ESTILOS_POR_ROL = {
+    "Usuario": (
+        "Habla con lenguaje simple, amable y cercano, sin jerga técnica. "
+        "Da pasos cortos y fáciles de seguir."
+    ),
+    "Trabajador": (
+        "Habla de forma clara y profesional. Da pasos concretos de solución "
+        "con un mínimo de términos técnicos."
+    ),
+    "Lider": (
+        "Responde como resumen ejecutivo: impacto en el equipo, urgencia y "
+        "siguiente paso recomendado. Sin detalles técnicos innecesarios."
+    ),
+    "SuperUsuario": (
+        "Habla de forma técnica y directa, con pasos de diagnóstico, posibles "
+        "causas y comandos o configuraciones si aplica."
+    ),
+}
+
 
 class IAService:
     def __init__(self):
@@ -14,24 +33,25 @@ class IAService:
 
     @staticmethod
     def _obtener_api_key():
-        # 1. Streamlit Cloud: la clave se guarda en Secrets
         try:
             return st.secrets["GEMINI_API_KEY"]
         except Exception:
             pass
-        # 2. Local: la clave viene del archivo .env
         return os.getenv("GEMINI_API_KEY")
 
-    def sugerir_respuesta(self, mensaje_usuario, area_ticket):
+    def sugerir_respuesta(self, mensaje_usuario, area_ticket, rol="Usuario"):
         if self.cliente is None:
             return "Error de configuración: no se encontró la GEMINI_API_KEY."
+
+        estilo = ESTILOS_POR_ROL.get(rol, ESTILOS_POR_ROL["Usuario"])
 
         try:
             prompt = (
                 f"Eres un agente de soporte de nivel 1. "
-                f"El usuario tiene un problema en el área de {area_ticket}. "
+                f"El ticket es del área de {area_ticket}. "
+                f"Rol de quien escribe: {rol}. {estilo} "
                 f"Su mensaje es: '{mensaje_usuario}'. "
-                f"Responde de forma amable y técnica en menos de 50 palabras."
+                f"Responde en menos de 50 palabras."
             )
 
             respuesta = self.cliente.models.generate_content(
@@ -42,5 +62,4 @@ class IAService:
 
         except Exception as e:
             print(f"[IAService] Error: {e}")
-            # Temporal, para depurar. Cuando todo funcione, quita el detalle.
-            return f"Lo siento, tuve un problema al contactar con la IA. Detalle: {e}"
+            return "Lo siento, tuve un problema al contactar con la IA. Intenta de nuevo."
