@@ -1,21 +1,46 @@
 import os
-from google import genai
+
+import streamlit as st
 from dotenv import load_dotenv
+from google import genai
 
 load_dotenv()
 
+
 class IAService:
     def __init__(self):
-        self.cliente = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        self.api_key = self._obtener_api_key()
+        self.cliente = genai.Client(api_key=self.api_key) if self.api_key else None
+
+    @staticmethod
+    def _obtener_api_key():
+        # 1. Streamlit Cloud: la clave se guarda en Secrets
+        try:
+            return st.secrets["GEMINI_API_KEY"]
+        except Exception:
+            pass
+        # 2. Local: la clave viene del archivo .env
+        return os.getenv("GEMINI_API_KEY")
 
     def sugerir_respuesta(self, mensaje_usuario, area_ticket):
+        if self.cliente is None:
+            return "Error de configuración: no se encontró la GEMINI_API_KEY."
+
         try:
-            prompt = f"Eres un agente de soporte de nivel 1. El usuario tiene un problema en el área de {area_ticket}. Su mensaje es: '{mensaje_usuario}'. Responde de forma amable y técnica en menos de 50 palabras."
-            
+            prompt = (
+                f"Eres un agente de soporte de nivel 1. "
+                f"El usuario tiene un problema en el área de {area_ticket}. "
+                f"Su mensaje es: '{mensaje_usuario}'. "
+                f"Responde de forma amable y técnica en menos de 50 palabras."
+            )
+
             respuesta = self.cliente.models.generate_content(
-                model='gemini-2.5-flash',
-                contents=prompt
+                model="gemini-2.5-flash",
+                contents=prompt,
             )
             return respuesta.text
+
         except Exception as e:
-            return "Lo siento, tuve un problema de conexión con el cerebro principal. Por favor, intenta de nuevo."
+            print(f"[IAService] Error: {e}")
+            # Temporal, para depurar. Cuando todo funcione, quita el detalle.
+            return f"Lo siento, tuve un problema al contactar con la IA. Detalle: {e}"
