@@ -5,3 +5,11 @@ id_ticket,usuario,area,descripcion,prioridad,estado,solucion,fecha_creacion,fech
 4,bruce,Soporte Tecnico,mi laptop se apago y salio humo,Baja,Pendiente,,2026-11-23 17:46,,reglas
 5,bruce,Hardware,mi laptop cayo agua,Critica,Pendiente,,2026-11-23 18:04,,IA-Gemini
 6,bruce,Hardware,mi laptop salio chispas,Critica,Pendiente,,2026-11-24 00:33,,IA-Gemini
+7,Bruce,Soporte General,"mi laptop esta baja bateria, como lo pongo modo ahorro de bateria?",Media,Pendiente,,2026-11-25 01:10,,Reglas-Emergencia
+8,bruce,Soporte General,"mi laptop esta baja bateria, como pongo en modo ahorro de bateria?",Media,Pendiente,,2026-11-25 01:13,,Reglas-Emergencia
+9,bruce,Soporte General,"tengo mi laptop baja bateria, como pongo modo ahorro de bateria?",Media,Pendiente,,2026-11-25 01:18,,Reglas-Emergencia
+10,bruce,Soporte General,mi laptop sale humo,Media,Pendiente,,2026-11-25 01:20,,Reglas-Emergencia
+11,bruce,Soporte General,"mi laptop salio humo, y esta muy caliente",Media,Pendiente,,2026-11-25 01:23,,Reglas-Emergencia
+12,BRUCE,Soporte General,"mi laptop esta muy caliente, sale humo. ayuda",Media,Pendiente,,2026-11-25 01:28,,Reglas-Emergencia
+13,bruce,Soporte General,mi laptop se quemo,Media,Pendiente,,2026-11-25 17:57,,Reglas-Emergencia
+14,BRUCE,Soporte General,laptop salio humo,Media,Pendiente,,2026-11-27 16:08,,Reglas-Emergencia
