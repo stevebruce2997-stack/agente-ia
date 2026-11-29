@@ -8,14 +8,12 @@ class AgenteClasificador:
     """Agente de IA generativa que razona el contexto para clasificar tickets."""
 
     def __init__(self, ia_service=None, usar_ia=True):
-        # Conectamos directamente el nuevo motor de Google
         self.cliente = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
     def clasificar(self, descripcion):
         """Lee el problema, razona el nivel de urgencia y devuelve (area, prioridad, metodo)."""
         print("\n[IA Analizando gravedad del ticket...]")
         
-        # INGENIERÍA DE PROMPTS: Le enseñamos a razonar a la IA
         libreto = (
             "Eres un experto en soporte técnico clasificando tickets. "
             "Lee el problema del usuario y devuelve SOLO DOS PALABRAS separadas por una coma. "
@@ -30,14 +28,13 @@ class AgenteClasificador:
         )
 
         try:
-            # Usamos el modelo ultra-rápido que no se satura
+            # Modelo corregido
             respuesta = self.cliente.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=descripcion,
                 config={"system_instruction": libreto}
             )
             
-            # La IA nos devuelve algo como "Hardware, Critica". Lo separamos.
             resultado = respuesta.text.strip().split(',')
             area = resultado[0].strip()
             prioridad = resultado[1].strip()
