@@ -32,7 +32,7 @@ class AgenteClasificador:
         try:
             # Usamos el modelo ultra-rápido que no se satura
             respuesta = self.cliente.models.generate_content(
-                model="gemini-3.5-flash-lite",
+                model="gemini-2.5-flash",
                 contents=descripcion,
                 config={"system_instruction": libreto}
             )

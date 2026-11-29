@@ -54,14 +54,18 @@ if not st.session_state.ticket_creado:
             st.warning("⚠️ Por favor, ingresa tu nombre y describe el problema.")
         else:
             with st.spinner("🧠 Analizando semánticamente con Gemini..."):
-                # --- AQUÍ LLAMAMOS A TU LÓGICA REAL ---
-                # Adaptamos la llamada según cómo funcione tu TicketService
-                # Asumimos que el servicio procesa y devuelve un ticket clasificado
+                # 1. La IA hace su trabajo normal y genera el ticket
                 ticket_generado = ticket_service.crear_ticket(nombre_usuario, descripcion)
                 
-                # Calculamos el SLA real con tu estimador
-                sla_estimado = estimador.estimar_horas(ticket_generado.area, ticket_generado.prioridad)
-                # Guardamos los resultados reales en la memoria temporal
+                # 2. REGLA VIP PARA EL SUPERUSUARIO
+                if rol_seleccionado == "SuperUsuario":
+                    ticket_generado.prioridad = "Alta"
+                    sla_estimado = 0.1  # Atención casi inmediata
+                else:
+                    # Lógica normal para el resto de los usuarios
+                    sla_estimado = estimador.estimar_horas(ticket_generado.area, ticket_generado.prioridad)
+                
+                # 3. Guardamos los resultados en la memoria temporal
                 st.session_state.ticket_data = {
                     "id": ticket_generado.id_ticket,
                     "area": ticket_generado.area,
@@ -106,7 +110,7 @@ else:
         st.session_state.chat_history.append({"rol": "usuario", "texto": nuevo_mensaje})
         st.chat_message("user").write(nuevo_mensaje)
         
-        # Llamamos a tu IA REAL para que responda (simulando tu iniciar_soporte)
+        # Llamamos a tu IA REAL para que responda
         with st.chat_message("assistant"):
             with st.spinner("Escribiendo..."):
                 # Construimos el prompt con el rol seleccionado en la barra lateral

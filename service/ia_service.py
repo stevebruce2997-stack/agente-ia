@@ -71,12 +71,21 @@ class IAService:
         )
         return resultado[0]["generated_text"][-1]["content"].strip()
 
-    def sugerir_respuesta(self, descripcion, area):
-        sistema = ("Eres un agente de soporte tecnico de una empresa. "
-                   "Responde siempre en espanol, con maximo 3 pasos cortos. "
-                   "No inventes datos ni pidas informacion personal.")
-        usuario = "Area: " + area + "\nProblema del usuario: " + descripcion
-        return self._generar(sistema, usuario, 120)
+    def sugerir_respuesta(self, mensaje_usuario, area_ticket):
+        # En lugar de usar self.generador (Transformers), usamos Gemini
+        from google import genai
+        import os
+        
+        try:
+            cliente = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+            prompt = f"Eres un agente de soporte de nivel 1. El usuario tiene un problema en el área de {area_ticket}. Su mensaje es: '{mensaje_usuario}'. Responde de forma amable y técnica en menos de 50 palabras."
+            respuesta = cliente.models.generate_content(
+                model='gemini-2.5-flash',
+                contents=prompt
+            )
+            return respuesta.text
+        except Exception as e:
+            return "Lo siento, tuve un problema de conexión con el cerebro principal. Por favor, intenta de nuevo."
 
     def crear_contexto(self, tickets):
         por_estado = Counter(t.estado for t in tickets)
